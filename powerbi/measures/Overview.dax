@@ -7,9 +7,9 @@ COUNTROWS ( FactGrandPrixEntries )
 Overview Selection Context =
 VAR SelectedSeason =
     IF (
-        HASONEVALUE ( DimRace[year] ),
-        SELECTEDVALUE ( DimRace[year] ) & "",
-        IF ( ISFILTERED ( DimRace[year] ), "Multiple", "All" )
+        HASONEVALUE ( DimSeason[year] ),
+        SELECTEDVALUE ( DimSeason[year] ) & "",
+        IF ( ISFILTERED ( DimSeason[year] ), "Multiple", "All" )
     )
 VAR SelectedDriver =
     IF (

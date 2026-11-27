@@ -1,0 +1,38 @@
+// Sprint measures stay separate from Grand Prix outcomes: no sprint win,
+// podium finish, or result point enters a Grand Prix total or rate denominator.
+
+Sprint Race Count =
+DISTINCTCOUNT ( FactSprintResults[raceId] )
+
+Sprint Entry Count =
+COUNTROWS ( FactSprintResults )
+
+Sprint Result Points =
+SUM ( FactSprintResults[points] )
+
+Sprint Win Count =
+CALCULATE (
+    COUNTROWS ( FactSprintResults ),
+    FactSprintResults[position] = 1
+)
+
+// BLANK() compares as 0, so the lower bound of 1 excludes non-classified
+// outcomes.
+Sprint Podium Finish Count =
+CALCULATE (
+    COUNTROWS ( FactSprintResults ),
+    FactSprintResults[position] >= 1
+        && FactSprintResults[position] <= 3
+)
+
+// Seasons before 2021, or any selection without sprint records, show this
+// note instead of an empty sprint visual.
+Sprint Availability Note =
+IF (
+    [Sprint Entry Count] > 0,
+    "Sprint results are available for this selection.",
+    "No sprint results recorded for this selection. Sprints ran from 2021 through 2024 only."
+)
+
+Sprint Definition Note =
+    "Sprint measures cover the separate sprint race of a championship round. Sprint result points, wins, and podium finishes are separate from Grand Prix outcomes and never change Grand Prix counts or rate denominators."

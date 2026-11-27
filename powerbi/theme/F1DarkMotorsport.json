@@ -1,0 +1,81 @@
+{
+  "name": "F1 Dark Motorsport",
+  "dataColors": [
+    "#E10600",
+    "#F2F2F2",
+    "#9AA0A6",
+    "#4C6A92",
+    "#C9A227",
+    "#5E5E6E",
+    "#8C2F23",
+    "#B8B8C0"
+  ],
+  "background": "#1B1B24",
+  "foreground": "#F2F2F2",
+  "tableAccent": "#E10600",
+  "good": "#3D9A50",
+  "bad": "#E10600",
+  "neutral": "#9AA0A6",
+  "textClasses": {
+    "title": {
+      "color": "#F2F2F2",
+      "fontFace": "Segoe UI Semibold",
+      "fontSize": 14
+    },
+    "header": {
+      "color": "#F2F2F2",
+      "fontFace": "Segoe UI Semibold",
+      "fontSize": 12
+    },
+    "label": {
+      "color": "#E8E8E8",
+      "fontFace": "Segoe UI",
+      "fontSize": 10
+    },
+    "callout": {
+      "color": "#F2F2F2",
+      "fontFace": "Segoe UI",
+      "fontSize": 24
+    }
+  },
+  "visualStyles": {
+    "*": {
+      "*": {
+        "background": [
+          {
+            "color": { "solid": { "color": "#22222C" } },
+            "transparency": 0
+          }
+        ],
+        "visualHeader": [
+          {
+            "foreground": { "solid": { "color": "#F2F2F2" } },
+            "background": { "solid": { "color": "#22222C" } }
+          }
+        ],
+        "title": [
+          {
+            "fontColor": { "solid": { "color": "#F2F2F2" } },
+            "background": { "solid": { "color": "#22222C" } }
+          }
+        ]
+      }
+    },
+    "page": {
+      "*": {
+        "background": [
+          {
+            "color": { "solid": { "color": "#14141B" } },
+            "transparency": 0
+          }
+        ],
+        "outspace": [
+          {
+            "color": { "solid": { "color": "#14141B" } },
+            "transparency": 0
+          }
+        ]
+      }
+    }
+  }
+}

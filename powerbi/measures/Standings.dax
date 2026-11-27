@@ -1,0 +1,18 @@
+// Season-end championship values come from the supplied season-final
+// snapshots. They are never summed across cumulative rounds and are never
+// rebuilt from result-point sums.
+
+Driver Championship Points =
+SUM ( FactDriverSeasonStandings[points] )
+
+Driver Championship Position =
+MIN ( FactDriverSeasonStandings[position] )
+
+Constructor Championship Points =
+SUM ( FactConstructorSeasonStandings[points] )
+
+Constructor Championship Position =
+MIN ( FactConstructorSeasonStandings[position] )
+
+Standings Definition Note =
+    "Full-season standings: season-end championship points and positions from the supplied season-final snapshot. Championship points are not sums of result points. Race and circuit selections do not change them, and a Team selection does not reattribute a driver's championship total."

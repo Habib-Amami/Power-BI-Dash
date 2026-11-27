@@ -1,0 +1,56 @@
+Grand Prix Win Count =
+CALCULATE (
+    COUNTROWS ( FactGrandPrixEntries ),
+    FactGrandPrixEntries[position] = 1
+)
+
+// Classified positions only: BLANK() compares as 0, so the lower bound
+// of 1 excludes non-classified outcomes (retirement, withdrawal, DQ).
+Grand Prix Podium Finish Count =
+CALCULATE (
+    COUNTROWS ( FactGrandPrixEntries ),
+    FactGrandPrixEntries[position] >= 1
+        && FactGrandPrixEntries[position] <= 3
+)
+
+Grand Prix Result Points =
+SUM ( FactGrandPrixEntries[points] )
+
+// Result points are points awarded in individual Grand Prix results and
+// retain fractional values; they are not season-end championship points.
+Driver Win Rate =
+VAR Entries = [Grand Prix Entry Count]
+RETURN
+    IF ( Entries > 0, DIVIDE ( [Grand Prix Win Count], Entries ), "N/A" )
+
+Driver Podium Rate =
+VAR Entries = [Grand Prix Entry Count]
+RETURN
+    IF ( Entries > 0, DIVIDE ( [Grand Prix Podium Finish Count], Entries ), "N/A" )
+
+// One team race appearance per race with at least one recorded entry,
+// regardless of how many drivers the Team fielded.
+Team Race Appearance Count =
+DISTINCTCOUNT ( FactGrandPrixEntries[raceId] )
+
+Team Win Rate =
+VAR Appearances = [Team Race Appearance Count]
+RETURN
+    IF ( Appearances > 0, DIVIDE ( [Grand Prix Win Count], Appearances ), "N/A" )
+
+// Races with at least one podium finish for the Team; two podium finishes
+// in one race contribute one team podium race.
+Team Podium Race Count =
+CALCULATE (
+    DISTINCTCOUNT ( FactGrandPrixEntries[raceId] ),
+    FactGrandPrixEntries[position] >= 1
+        && FactGrandPrixEntries[position] <= 3
+)
+
+Team Podium-Race Rate =
+VAR Appearances = [Team Race Appearance Count]
+RETURN
+    IF ( Appearances > 0, DIVIDE ( [Team Podium Race Count], Appearances ), "N/A" )
+
+Comparison Definition Note =
+    "Win rate = Grand Prix wins / Grand Prix entries. Podium rate = Grand Prix podium finishes / Grand Prix entries. Team rates divide by team race appearances: a race counts once per Team, even with two entries. Rates without an eligible denominator are N/A."

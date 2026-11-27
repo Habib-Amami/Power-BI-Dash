@@ -1,0 +1,436 @@
+// Yearly comparison measures. The selector YearComparison[year] is
+// disconnected, so every comparison measure shifts the season context with
+// TREATAS. This is what makes a selected season compare with its immediately
+// preceding calendar year, even when that prior year is not selected anywhere
+// else. The previous-year side shows N/A when the competitor has no
+// participation in that season, so absence is never treated as a zero
+// performance baseline.
+
+Selected Season =
+IF ( HASONEVALUE ( YearComparison[year] ), SELECTEDVALUE ( YearComparison[year] ) )
+
+Previous Year =
+VAR Season = [Selected Season]
+RETURN
+    IF (
+        NOT ISBLANK ( Season ) && Season - 1 >= 2015,
+        Season - 1
+    )
+
+Comparison Selection Note =
+VAR Season = [Selected Season]
+VAR Prior = [Previous Year]
+RETURN
+    IF (
+        ISBLANK ( Season ),
+        "Select one season (default 2024) to compare it with the immediately preceding year.",
+        IF (
+            ISBLANK ( Prior ),
+            "Season " & Season & ": previous-year comparison is N/A (no preceding season in the study).",
+            "Season " & Season & " versus season " & Prior & "."
+        )
+    )
+
+// ------------------------------------------------------------------
+// Selected-season context and totals
+// ------------------------------------------------------------------
+
+Selected Season Grand Prix Race Count =
+VAR Season = [Selected Season]
+RETURN
+    IF (
+        NOT ISBLANK ( Season ),
+        CALCULATE ( [Grand Prix Race Count], TREATAS ( { Season }, DimSeason[year] ) )
+    )
+
+Selected Season Sprint Race Count =
+VAR Season = [Selected Season]
+RETURN
+    IF (
+        NOT ISBLANK ( Season ),
+        CALCULATE ( [Sprint Race Count], TREATAS ( { Season }, DimSeason[year] ) )
+    )
+
+Selected Season Grand Prix Result Points =
+VAR Season = [Selected Season]
+VAR Entries =
+    IF (
+        NOT ISBLANK ( Season ),
+        CALCULATE ( [Grand Prix Entry Count], TREATAS ( { Season }, DimSeason[year] ) )
+    )
+RETURN
+    IF (
+        ISBLANK ( Season ) || ISBLANK ( Entries ),
+        "N/A",
+        CALCULATE ( [Grand Prix Result Points], TREATAS ( { Season }, DimSeason[year] ) )
+    )
+
+Selected Season Sprint Result Points =
+VAR Season = [Selected Season]
+VAR SprintEntries =
+    IF (
+        NOT ISBLANK ( Season ),
+        CALCULATE ( [Sprint Entry Count], TREATAS ( { Season }, DimSeason[year] ) )
+    )
+RETURN
+    IF (
+        ISBLANK ( Season ) || ISBLANK ( SprintEntries ),
+        "N/A",
+        CALCULATE ( [Sprint Result Points], TREATAS ( { Season }, DimSeason[year] ) )
+    )
+
+Selected Season Driver Championship Points =
+VAR Season = [Selected Season]
+VAR Points =
+    IF (
+        NOT ISBLANK ( Season ),
+        CALCULATE (
+            [Driver Championship Points],
+            TREATAS ( { Season }, DimSeason[year] )
+        )
+    )
+RETURN
+    IF ( ISBLANK ( Season ) || ISBLANK ( Points ), "N/A", Points )
+
+Selected Season Constructor Championship Points =
+VAR Season = [Selected Season]
+VAR Points =
+    IF (
+        NOT ISBLANK ( Season ),
+        CALCULATE (
+            [Constructor Championship Points],
+            TREATAS ( { Season }, DimSeason[year] )
+        )
+    )
+RETURN
+    IF ( ISBLANK ( Season ) || ISBLANK ( Points ), "N/A", Points )
+
+// ------------------------------------------------------------------
+// Selected-season rates. Numeric only when participation and an eligible
+// denominator exist in the selected season.
+// ------------------------------------------------------------------
+
+Selected Season Driver Win Rate =
+VAR Season = [Selected Season]
+VAR Entries =
+    IF (
+        NOT ISBLANK ( Season ),
+        CALCULATE ( [Grand Prix Entry Count], TREATAS ( { Season }, DimSeason[year] ) )
+    )
+RETURN
+    IF (
+        ISBLANK ( Season ) || ISBLANK ( Entries ) || Entries = 0,
+        "N/A",
+        DIVIDE (
+            CALCULATE ( [Grand Prix Win Count], TREATAS ( { Season }, DimSeason[year] ) ),
+            Entries
+        )
+    )
+
+Selected Season Driver Podium Rate =
+VAR Season = [Selected Season]
+VAR Entries =
+    IF (
+        NOT ISBLANK ( Season ),
+        CALCULATE ( [Grand Prix Entry Count], TREATAS ( { Season }, DimSeason[year] ) )
+    )
+RETURN
+    IF (
+        ISBLANK ( Season ) || ISBLANK ( Entries ) || Entries = 0,
+        "N/A",
+        DIVIDE (
+            CALCULATE (
+                [Grand Prix Podium Finish Count],
+                TREATAS ( { Season }, DimSeason[year] )
+            ),
+            Entries
+        )
+    )
+
+Selected Season Team Win Rate =
+VAR Season = [Selected Season]
+VAR Appearances =
+    IF (
+        NOT ISBLANK ( Season ),
+        CALCULATE (
+            [Team Race Appearance Count],
+            TREATAS ( { Season }, DimSeason[year] )
+        )
+    )
+RETURN
+    IF (
+        ISBLANK ( Season ) || ISBLANK ( Appearances ) || Appearances = 0,
+        "N/A",
+        DIVIDE (
+            CALCULATE ( [Grand Prix Win Count], TREATAS ( { Season }, DimSeason[year] ) ),
+            Appearances
+        )
+    )
+
+Selected Season Team Podium-Race Rate =
+VAR Season = [Selected Season]
+VAR Appearances =
+    IF (
+        NOT ISBLANK ( Season ),
+        CALCULATE (
+            [Team Race Appearance Count],
+            TREATAS ( { Season }, DimSeason[year] )
+        )
+    )
+RETURN
+    IF (
+        ISBLANK ( Season ) || ISBLANK ( Appearances ) || Appearances = 0,
+        "N/A",
+        DIVIDE (
+            CALCULATE (
+                [Team Podium Race Count],
+                TREATAS ( { Season }, DimSeason[year] )
+            ),
+            Appearances
+        )
+    )
+
+// ------------------------------------------------------------------
+// Previous-year context and totals
+// ------------------------------------------------------------------
+
+Previous Year Grand Prix Race Count =
+VAR Prior = [Previous Year]
+RETURN
+    IF (
+        NOT ISBLANK ( Prior ),
+        CALCULATE ( [Grand Prix Race Count], TREATAS ( { Prior }, DimSeason[year] ) )
+    )
+
+Previous Year Sprint Race Count =
+VAR Prior = [Previous Year]
+RETURN
+    IF (
+        NOT ISBLANK ( Prior ),
+        CALCULATE ( [Sprint Race Count], TREATAS ( { Prior }, DimSeason[year] ) )
+    )
+
+Previous Year Grand Prix Result Points =
+VAR Prior = [Previous Year]
+VAR Entries =
+    IF (
+        NOT ISBLANK ( Prior ),
+        CALCULATE ( [Grand Prix Entry Count], TREATAS ( { Prior }, DimSeason[year] ) )
+    )
+RETURN
+    IF (
+        ISBLANK ( Prior ) || ISBLANK ( Entries ),
+        "N/A",
+        CALCULATE ( [Grand Prix Result Points], TREATAS ( { Prior }, DimSeason[year] ) )
+    )
+
+Previous Year Sprint Result Points =
+VAR Prior = [Previous Year]
+VAR SprintEntries =
+    IF (
+        NOT ISBLANK ( Prior ),
+        CALCULATE ( [Sprint Entry Count], TREATAS ( { Prior }, DimSeason[year] ) )
+    )
+RETURN
+    IF (
+        ISBLANK ( Prior ) || ISBLANK ( SprintEntries ),
+        "N/A",
+        CALCULATE ( [Sprint Result Points], TREATAS ( { Prior }, DimSeason[year] ) )
+    )
+
+Previous Year Driver Championship Points =
+VAR Prior = [Previous Year]
+VAR Points =
+    IF (
+        NOT ISBLANK ( Prior ),
+        CALCULATE (
+            [Driver Championship Points],
+            TREATAS ( { Prior }, DimSeason[year] )
+        )
+    )
+RETURN
+    IF ( ISBLANK ( Prior ) || ISBLANK ( Points ), "N/A", Points )
+
+Previous Year Constructor Championship Points =
+VAR Prior = [Previous Year]
+VAR Points =
+    IF (
+        NOT ISBLANK ( Prior ),
+        CALCULATE (
+            [Constructor Championship Points],
+            TREATAS ( { Prior }, DimSeason[year] )
+        )
+    )
+RETURN
+    IF ( ISBLANK ( Prior ) || ISBLANK ( Points ), "N/A", Points )
+
+// ------------------------------------------------------------------
+// Previous-year rates. Numeric only when participation and an eligible
+// denominator exist in the prior season.
+// ------------------------------------------------------------------
+
+Previous Year Driver Win Rate =
+VAR Prior = [Previous Year]
+VAR Entries =
+    IF (
+        NOT ISBLANK ( Prior ),
+        CALCULATE ( [Grand Prix Entry Count], TREATAS ( { Prior }, DimSeason[year] ) )
+    )
+RETURN
+    IF (
+        ISBLANK ( Prior ) || ISBLANK ( Entries ) || Entries = 0,
+        "N/A",
+        DIVIDE (
+            CALCULATE ( [Grand Prix Win Count], TREATAS ( { Prior }, DimSeason[year] ) ),
+            Entries
+        )
+    )
+
+Previous Year Driver Podium Rate =
+VAR Prior = [Previous Year]
+VAR Entries =
+    IF (
+        NOT ISBLANK ( Prior ),
+        CALCULATE ( [Grand Prix Entry Count], TREATAS ( { Prior }, DimSeason[year] ) )
+    )
+RETURN
+    IF (
+        ISBLANK ( Prior ) || ISBLANK ( Entries ) || Entries = 0,
+        "N/A",
+        DIVIDE (
+            CALCULATE (
+                [Grand Prix Podium Finish Count],
+                TREATAS ( { Prior }, DimSeason[year] )
+            ),
+            Entries
+        )
+    )
+
+Previous Year Team Win Rate =
+VAR Prior = [Previous Year]
+VAR Appearances =
+    IF (
+        NOT ISBLANK ( Prior ),
+        CALCULATE (
+            [Team Race Appearance Count],
+            TREATAS ( { Prior }, DimSeason[year] )
+        )
+    )
+RETURN
+    IF (
+        ISBLANK ( Prior ) || ISBLANK ( Appearances ) || Appearances = 0,
+        "N/A",
+        DIVIDE (
+            CALCULATE ( [Grand Prix Win Count], TREATAS ( { Prior }, DimSeason[year] ) ),
+            Appearances
+        )
+    )
+
+Previous Year Team Podium-Race Rate =
+VAR Prior = [Previous Year]
+VAR Appearances =
+    IF (
+        NOT ISBLANK ( Prior ),
+        CALCULATE (
+            [Team Race Appearance Count],
+            TREATAS ( { Prior }, DimSeason[year] )
+        )
+    )
+RETURN
+    IF (
+        ISBLANK ( Prior ) || ISBLANK ( Appearances ) || Appearances = 0,
+        "N/A",
+        DIVIDE (
+            CALCULATE (
+                [Team Podium Race Count],
+                TREATAS ( { Prior }, DimSeason[year] )
+            ),
+            Appearances
+        )
+    )
+
+// ------------------------------------------------------------------
+// Changes. Percentage change applies only to totals with a defined,
+// nonzero prior-year baseline; a zero baseline is N/A. Rate changes are
+// percentage points: 25% to 30% is +5.0 pp.
+// ------------------------------------------------------------------
+
+Grand Prix Result Points Change % =
+VAR Current = IF ( ISNUMBER ( [Selected Season Grand Prix Result Points] ), [Selected Season Grand Prix Result Points] )
+VAR Prior = IF ( ISNUMBER ( [Previous Year Grand Prix Result Points] ), [Previous Year Grand Prix Result Points] )
+RETURN
+    IF (
+        NOT ISBLANK ( Current ) && NOT ISBLANK ( Prior ) && Prior <> 0,
+        DIVIDE ( Current - Prior, Prior ),
+        "N/A"
+    )
+
+Sprint Result Points Change % =
+VAR Current = IF ( ISNUMBER ( [Selected Season Sprint Result Points] ), [Selected Season Sprint Result Points] )
+VAR Prior = IF ( ISNUMBER ( [Previous Year Sprint Result Points] ), [Previous Year Sprint Result Points] )
+RETURN
+    IF (
+        NOT ISBLANK ( Current ) && NOT ISBLANK ( Prior ) && Prior <> 0,
+        DIVIDE ( Current - Prior, Prior ),
+        "N/A"
+    )
+
+Driver Championship Points Change % =
+VAR Current = IF ( ISNUMBER ( [Selected Season Driver Championship Points] ), [Selected Season Driver Championship Points] )
+VAR Prior = IF ( ISNUMBER ( [Previous Year Driver Championship Points] ), [Previous Year Driver Championship Points] )
+RETURN
+    IF (
+        NOT ISBLANK ( Current ) && NOT ISBLANK ( Prior ) && Prior <> 0,
+        DIVIDE ( Current - Prior, Prior ),
+        "N/A"
+    )
+
+Constructor Championship Points Change % =
+VAR Current = IF ( ISNUMBER ( [Selected Season Constructor Championship Points] ), [Selected Season Constructor Championship Points] )
+VAR Prior = IF ( ISNUMBER ( [Previous Year Constructor Championship Points] ), [Previous Year Constructor Championship Points] )
+RETURN
+    IF (
+        NOT ISBLANK ( Current ) && NOT ISBLANK ( Prior ) && Prior <> 0,
+        DIVIDE ( Current - Prior, Prior ),
+        "N/A"
+    )
+
+Driver Win Rate Change (pp) =
+VAR Current = IF ( ISNUMBER ( [Selected Season Driver Win Rate] ), [Selected Season Driver Win Rate] )
+VAR Prior = IF ( ISNUMBER ( [Previous Year Driver Win Rate] ), [Previous Year Driver Win Rate] )
+RETURN
+    IF (
+        NOT ISBLANK ( Current ) && NOT ISBLANK ( Prior ),
+        ( Current - Prior ) * 100,
+        "N/A"
+    )
+
+Driver Podium Rate Change (pp) =
+VAR Current = IF ( ISNUMBER ( [Selected Season Driver Podium Rate] ), [Selected Season Driver Podium Rate] )
+VAR Prior = IF ( ISNUMBER ( [Previous Year Driver Podium Rate] ), [Previous Year Driver Podium Rate] )
+RETURN
+    IF (
+        NOT ISBLANK ( Current ) && NOT ISBLANK ( Prior ),
+        ( Current - Prior ) * 100,
+        "N/A"
+    )
+
+Team Win Rate Change (pp) =
+VAR Current = IF ( ISNUMBER ( [Selected Season Team Win Rate] ), [Selected Season Team Win Rate] )
+VAR Prior = IF ( ISNUMBER ( [Previous Year Team Win Rate] ), [Previous Year Team Win Rate] )
+RETURN
+    IF (
+        NOT ISBLANK ( Current ) && NOT ISBLANK ( Prior ),
+        ( Current - Prior ) * 100,
+        "N/A"
+    )
+
+Team Podium-Race Rate Change (pp) =
+VAR Current = IF ( ISNUMBER ( [Selected Season Team Podium-Race Rate] ), [Selected Season Team Podium-Race Rate] )
+VAR Prior = IF ( ISNUMBER ( [Previous Year Team Podium-Race Rate] ), [Previous Year Team Podium-Race Rate] )
+RETURN
+    IF (
+        NOT ISBLANK ( Current ) && NOT ISBLANK ( Prior ),
+        ( Current - Prior ) * 100,
+        "N/A"
+    )

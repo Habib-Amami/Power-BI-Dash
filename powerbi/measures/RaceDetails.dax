@@ -1,0 +1,27 @@
+// Race Details drill-through tables sit at result-row grain: one row per
+// recorded entry. These display measures turn missing numeric values into
+// N/A while the recorded finishing status and the underlying entry stay
+// available.
+
+Grand Prix Finishing Position Display =
+VAR Position = SELECTEDVALUE ( FactGrandPrixEntries[position] )
+RETURN
+    IF ( ISBLANK ( Position ), "N/A", Position & "" )
+
+Grand Prix Result Points Display =
+VAR Points = SELECTEDVALUE ( FactGrandPrixEntries[points] )
+RETURN
+    IF ( ISBLANK ( Points ), "N/A", Points )
+
+Sprint Finishing Position Display =
+VAR Position = SELECTEDVALUE ( FactSprintResults[position] )
+RETURN
+    IF ( ISBLANK ( Position ), "N/A", Position & "" )
+
+Sprint Result Points Display =
+VAR Points = SELECTEDVALUE ( FactSprintResults[points] )
+RETURN
+    IF ( ISBLANK ( Points ), "N/A", Points )
+
+Race Details Definition Note =
+    "Grand Prix and sprint records come from separate fact tables and stay identifiable. Each row shows race identity, driver, Team, recorded finishing status, and applicable result points. Missing numerical results show N/A while the recorded finishing status and the underlying entry remain available."
