@@ -21,6 +21,7 @@ evaluator who does not know Formula 1.
 | `05-demo-script.md` | A timed presentation script with the exact numbers to say. |
 | `06-troubleshooting.md` | Fixes for the mistakes that are easy to make in this model. |
 | `07-data-diagram.md` | Mermaid diagrams of the star schema, the CSV → Power Query lineage, and the points distinctions. |
+| `08-f1-explained.md` | The fuller F1 explanation: season, race weekend, laps, points, teams, circuits, vocabulary, and what the dataset covers. |
 
 ## Before you start
 
