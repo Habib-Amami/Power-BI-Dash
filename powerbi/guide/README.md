@@ -20,6 +20,7 @@ evaluator who does not know Formula 1.
 | `04-f1-primer.md` | A short Formula 1 primer written for someone who has never watched a race. Use it for the report and the presentation. |
 | `05-demo-script.md` | A timed presentation script with the exact numbers to say. |
 | `06-troubleshooting.md` | Fixes for the mistakes that are easy to make in this model. |
+| `07-data-diagram.md` | Mermaid diagrams of the star schema, the CSV → Power Query lineage, and the points distinctions. |
 
 ## Before you start
 

@@ -1,5 +1,8 @@
 # Report model
 
+Mermaid diagrams of the model and its preparation lineage are in
+`guide/07-data-diagram.md`.
+
 Load the following tables and mark `FactGrandPrixEntries` as the fact table:
 
 | From | Column | To | Column | Cardinality |
